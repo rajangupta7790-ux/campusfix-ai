@@ -11,6 +11,7 @@ import ComplaintDetails from './pages/ComplaintDetails';
 import AdminHome from './pages/AdminHome';
 import AdminComplaints from './pages/AdminComplaints';
 import NotFound from './pages/NotFound';
+import AdminComplaintDetails from './pages/AdminComplaintDetails';
 
 export default function App() {
   return (
@@ -44,6 +45,10 @@ export default function App() {
         <Route
           path="/admin/complaints"
           element={<ProtectedRoute role="admin"><AdminComplaints /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/complaints/:id"
+          element={<ProtectedRoute role="admin"><AdminComplaintDetails /></ProtectedRoute>}
         />
       </Route>
 

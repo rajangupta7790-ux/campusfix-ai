@@ -18,4 +18,4 @@ export const classifyComplaint = async (id, body) =>
   (await api.patch(`/admin/complaints/${id}/classification`, body)).data.data.complaint;
 
 export const retryAi = async (id) =>
-  (await api.post(`/admin/complaints/${id}/ai-retry`)).data.data.complaint;
+  (await api.post(`/admin/complaints/${id}/ai-retry`, {}, { timeout: 60000 })).data.data.complaint;
