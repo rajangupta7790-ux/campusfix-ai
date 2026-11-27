@@ -12,10 +12,19 @@ const make = (options) =>
     ...options,
   });
 
-export const generalLimiter = make({ windowMs: 15 * 60 * 1000, limit: 300 });
-export const authLimiter = make({ windowMs: 15 * 60 * 1000, limit: 20 });
+// Many students share one campus Wi-Fi address, so this is generous
+export const generalLimiter = make({ windowMs: 15 * 60 * 1000, limit: 1000 });
 
-// Limits how many complaints one user can create. Also protects AI usage later.
+// Only FAILED logins count. Successful logins by other students do not lock anyone out.
+export const loginLimiter = make({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  skipSuccessfulRequests: true,
+});
+
+export const registerLimiter = make({ windowMs: 15 * 60 * 1000, limit: 30 });
+
+// Limits how many complaints one user can create. Also protects AI usage.
 export const createComplaintLimiter = make({
   windowMs: 60 * 60 * 1000,
   limit: 10,

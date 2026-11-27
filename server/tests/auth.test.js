@@ -20,6 +20,7 @@ const removeTestUsers = () => User.deleteMany({ email: /^authtest\./ });
 
 beforeAll(async () => {
   await connectDB();
+  await User.init();
   await removeTestUsers();
 });
 

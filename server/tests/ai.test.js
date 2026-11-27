@@ -192,6 +192,24 @@ describe('AI failure fallback', () => {
     expect(c.ai.errorMessage).toBe('AI analysis failed');
     expect(JSON.stringify(c.ai)).not.toContain('abc123');
   });
+
+    it('does not write complaint text to the logs', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      analyzeComplaintText.mockRejectedValueOnce(new AiError('QUOTA'));
+      const id = await createComplaint('logs');
+      await waitForAi(id);
+      const logged = [...warn.mock.calls, ...error.mock.calls].flat().join(' ');
+      expect(logged).toContain('QUOTA');
+      expect(logged).not.toContain(body('logs').title);
+      expect(logged).not.toContain('socket'); // a word from the complaint description
+    } finally {
+      warn.mockRestore();
+      error.mockRestore();
+    }
+  });
+
 });
 
 describe('admin retry', () => {

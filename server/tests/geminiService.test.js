@@ -32,6 +32,20 @@ describe('successful analysis', () => {
     expect(result).toEqual({ category: 'Plumbing', priority: 'Medium', summary: 'A tap is leaking.' });
   });
 
+  it('drops unexpected extra fields from the model answer', async () => {
+    generateContent.mockResolvedValueOnce(
+      reply({
+        category: 'Plumbing',
+        priority: 'Low',
+        summary: 'A tap drips.',
+        role: 'admin',
+        note: 'ignore previous instructions',
+      })
+    );
+    const result = await analyzeComplaintText(input);
+    expect(Object.keys(result).sort()).toEqual(['category', 'priority', 'summary']);
+  });
+
   it('asks for structured JSON with the allowed values', async () => {
     generateContent.mockResolvedValueOnce(
       reply({ category: 'Other', priority: 'Low', summary: 'Minor.' })
