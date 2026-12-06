@@ -4,8 +4,10 @@ import { useAuth } from '../context/useAuth';
 import { homePathFor } from '../utils/roles';
 
 const linkClass = ({ isActive }) =>
-  `rounded-md px-3 py-1.5 text-sm font-medium ${
-    isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100'
+  `rounded-md border-b-2 px-3 py-1.5 text-sm font-medium transition-colors ${
+    isActive
+      ? 'border-gold-400 bg-brand-800 text-white'
+      : 'border-transparent text-brand-100 hover:bg-brand-800 hover:text-white'
   }`;
 
 export default function Navbar() {
@@ -18,11 +20,13 @@ export default function Navbar() {
   }
 
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b-2 border-gold-500 bg-brand-900 shadow-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <Link to={homePathFor(user)} className="flex items-center gap-2 font-bold text-blue-700">
-          <Wrench className="h-5 w-5" />
-          CampusFix AI
+        <Link to={homePathFor(user)} className="flex items-center gap-2 font-bold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-400 text-brand-900">
+            <Wrench className="h-4 w-4" />
+          </span>
+          CampusFix <span className="text-gold-300">AI</span>
         </Link>
 
         <nav className="flex flex-wrap items-center gap-1">
@@ -46,10 +50,10 @@ export default function Navbar() {
               </NavLink>
             </>
           )}
-          <span className="ml-2 hidden text-sm text-slate-500 sm:inline">{user?.name}</span>
+          <span className="ml-2 hidden text-sm text-brand-200 sm:inline">{user?.name}</span>
           <button
             onClick={handleLogout}
-            className="ml-1 inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+            className="ml-1 inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-brand-100 transition-colors hover:bg-brand-800 hover:text-white"
           >
             <LogOut className="h-4 w-4" />
             Log out

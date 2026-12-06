@@ -7,8 +7,8 @@ export default function Pagination({ page, totalPages, onChange }) {
       <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
         Previous
       </Button>
-      <span className="text-sm text-slate-600">
-        Page {page} of {totalPages}
+      <span className="text-sm text-silver-600">
+        Page <strong className="text-silver-900">{page}</strong> of {totalPages}
       </span>
       <Button variant="secondary" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
         Next

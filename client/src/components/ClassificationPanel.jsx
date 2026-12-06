@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Sparkles, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
 import { classifyComplaint, retryAi } from '../services/adminApi';
 import { parseApiError } from '../utils/errors';
+import { useToast } from '../context/useToast';
 import { CATEGORIES, PRIORITIES } from '../utils/constants';
 import { formatDate } from '../utils/format';
 import PriorityBadge from './PriorityBadge';
 import Button from './Button';
-import Alert from './Alert';
 
-const selectClass = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
+const selectClass =
+  'mt-1 block w-full rounded-lg border border-silver-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200';
 
 // The "key" given by the parent resets these selects whenever the final values change
 function DecisionForm({ complaint, busy, onSave }) {
@@ -19,7 +20,7 @@ function DecisionForm({ complaint, busy, onSave }) {
 
   return (
     <div className="mt-3 space-y-3">
-      <label className="block text-sm font-medium text-slate-700">
+      <label className="block text-sm font-medium text-silver-700">
         Category
         <select value={category} onChange={(e) => setCategory(e.target.value)} className={selectClass}>
           {CATEGORIES.map((c) => (
@@ -29,7 +30,7 @@ function DecisionForm({ complaint, busy, onSave }) {
           ))}
         </select>
       </label>
-      <label className="block text-sm font-medium text-slate-700">
+      <label className="block text-sm font-medium text-silver-700">
         Priority
         <select value={priority} onChange={(e) => setPriority(e.target.value)} className={selectClass}>
           {PRIORITIES.map((p) => (
@@ -51,42 +52,41 @@ function DecisionForm({ complaint, busy, onSave }) {
 }
 
 export default function ClassificationPanel({ complaint, onUpdated }) {
+  const toast = useToast();
   const [busy, setBusy] = useState('');
-  const [message, setMessage] = useState(null);
   const ai = complaint.ai;
 
-  async function run(kind, action, describe) {
+  async function run(kind, action, onSuccess) {
     setBusy(kind);
-    setMessage(null);
     try {
       const updated = await action();
       onUpdated(updated);
-      setMessage(describe(updated));
+      onSuccess(updated);
     } catch (err) {
-      setMessage({ type: 'error', text: parseApiError(err).message });
+      toast.error(parseApiError(err).message);
     } finally {
       setBusy('');
     }
   }
 
   const save = (values) =>
-    run('save', () => classifyComplaint(complaint.id, values), () => ({
-      type: 'success',
-      text: 'Final decision saved.',
-    }));
+    run('save', () => classifyComplaint(complaint.id, values), () => toast.success('Final decision saved.'));
 
   const accept = () =>
     run(
       'accept',
       () => classifyComplaint(complaint.id, { category: ai.category, priority: ai.priority }),
-      () => ({ type: 'success', text: 'AI suggestion accepted as the final decision.' })
+      () => toast.success('AI suggestion accepted as the final decision.')
     );
 
   const retry = () =>
-    run('retry', () => retryAi(complaint.id), (updated) =>
-      updated.ai?.status === 'success'
-        ? { type: 'success', text: 'The AI produced a new suggestion.' }
-        : { type: 'error', text: `The AI failed again: ${updated.ai?.errorMessage ?? 'unknown reason'}.` }
+    run(
+      'retry',
+      () => retryAi(complaint.id),
+      (updated) =>
+        updated.ai?.status === 'success'
+          ? toast.success('The AI produced a new suggestion.')
+          : toast.error(`The AI failed again: ${updated.ai?.errorMessage ?? 'unknown reason'}.`)
     );
 
   const aiMatchesFinal =
@@ -96,44 +96,38 @@ export default function ClassificationPanel({ complaint, onUpdated }) {
     ai.priority === complaint.priority;
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-900">Category and priority</h2>
-      <p className="mt-1 text-sm text-slate-500">
+    <section className="rounded-xl border border-silver-200 bg-white p-4 shadow-sm">
+      <h2 className="text-base font-semibold text-silver-900">Category and priority</h2>
+      <p className="mt-1 text-sm text-silver-500">
         The AI only suggests. The final decision is yours, and the student sees only the final values.
       </p>
 
-      {message && (
-        <div className="mt-3">
-          <Alert type={message.type}>{message.text}</Alert>
-        </div>
-      )}
-
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        {/* What the AI said */}
-        <div className="rounded-lg border border-purple-200 bg-purple-50 p-4">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-purple-900">
-            <Sparkles className="h-4 w-4" />
+        {/* What the AI said (gold) */}
+        <div className="rounded-xl border border-gold-300 bg-gold-50 p-4">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-gold-800">
+            <Sparkles className="h-4 w-4 text-gold-600" />
             AI suggestion
           </h3>
 
           {ai?.status === 'success' && (
-            <div className="mt-3 space-y-2 text-sm text-slate-800">
+            <div className="mt-3 space-y-2 text-sm text-silver-800">
               <p>
                 Category: <strong>{ai.category}</strong>
               </p>
               <p className="flex items-center gap-2">
                 Priority: <PriorityBadge priority={ai.priority} />
               </p>
-              {ai.summary && <p className="break-words text-slate-700">{ai.summary}</p>}
-              {ai.generatedAt && <p className="text-xs text-slate-500">Generated {formatDate(ai.generatedAt)}</p>}
+              {ai.summary && <p className="break-words text-silver-700">{ai.summary}</p>}
+              {ai.generatedAt && <p className="text-xs text-silver-500">Generated {formatDate(ai.generatedAt)}</p>}
               <div className="pt-1">
                 {aiMatchesFinal ? (
-                  <p className="inline-flex items-center gap-1 text-xs font-medium text-green-700">
+                  <p className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
                     <CheckCircle2 className="h-4 w-4" />
                     Matches the final decision
                   </p>
                 ) : (
-                  <Button loading={busy === 'accept'} disabled={Boolean(busy)} onClick={accept}>
+                  <Button variant="gold" loading={busy === 'accept'} disabled={Boolean(busy)} onClick={accept}>
                     Accept suggestion
                   </Button>
                 )}
@@ -150,13 +144,13 @@ export default function ClassificationPanel({ complaint, onUpdated }) {
               <Button variant="secondary" loading={busy === 'retry'} disabled={Boolean(busy)} onClick={retry}>
                 Retry AI analysis
               </Button>
-              <p className="text-xs text-slate-500">You can also decide manually on the right.</p>
+              <p className="text-xs text-silver-500">You can also decide manually on the right.</p>
             </div>
           )}
 
           {(!ai || ai.status === 'pending') && (
             <div className="mt-3 space-y-3">
-              <p className="flex items-start gap-2 text-sm text-slate-700">
+              <p className="flex items-start gap-2 text-sm text-silver-700">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0" />
                 The AI analysis has not finished.
               </p>
@@ -167,17 +161,17 @@ export default function ClassificationPanel({ complaint, onUpdated }) {
           )}
         </div>
 
-        {/* What the admin decided */}
+        {/* What the admin decided (green) */}
         <div
-          className={`rounded-lg border p-4 ${
-            complaint.reviewedByAdmin ? 'border-green-200 bg-green-50' : 'border-slate-200 bg-slate-50'
+          className={`rounded-xl border p-4 ${
+            complaint.reviewedByAdmin ? 'border-brand-300 bg-brand-50' : 'border-silver-200 bg-silver-50'
           }`}
         >
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <CheckCircle2 className={`h-4 w-4 ${complaint.reviewedByAdmin ? 'text-green-600' : 'text-slate-400'}`} />
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-silver-900">
+            <CheckCircle2 className={`h-4 w-4 ${complaint.reviewedByAdmin ? 'text-brand-600' : 'text-silver-400'}`} />
             Final decision
           </h3>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-silver-600">
             {complaint.reviewedByAdmin
               ? 'Reviewed by an admin.'
               : 'Not reviewed yet. These are only the default values.'}
