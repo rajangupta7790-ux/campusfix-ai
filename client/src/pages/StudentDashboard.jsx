@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { listMyComplaints } from '../services/complaintApi';
 import { parseApiError } from '../utils/errors';
 import { useFlash } from '../utils/useFlash';
+import PageHeader from '../components/PageHeader';
 import ComplaintCard from '../components/ComplaintCard';
 import EmptyState from '../components/EmptyState';
 import Pagination from '../components/Pagination';
@@ -14,7 +15,7 @@ import Button from '../components/Button';
 const STATUS_OPTIONS = ['Open', 'Assigned', 'In Progress', 'Resolved'];
 
 export default function StudentDashboard() {
-  const flash = useFlash();
+  useFlash(); // shows "submitted" or "withdrawn" messages as a toast
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('');
   const [reload, setReload] = useState(0);
@@ -44,35 +45,25 @@ export default function StudentDashboard() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">My complaints</h1>
-          <p className="text-sm text-slate-500">Track the problems you have reported.</p>
-        </div>
+      <PageHeader title="My complaints" subtitle="Track the problems you have reported.">
         <Link
           to="/complaints/new"
-          className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
         >
           <Plus className="h-4 w-4" />
           New complaint
         </Link>
-      </div>
-
-      {flash && (
-        <div className="mb-4">
-          <Alert type="success">{flash}</Alert>
-        </div>
-      )}
+      </PageHeader>
 
       <div className="mb-4">
-        <label htmlFor="status-filter" className="mr-2 text-sm text-slate-600">
+        <label htmlFor="status-filter" className="mr-2 text-sm font-medium text-silver-600">
           Status
         </label>
         <select
           id="status-filter"
           value={status}
           onChange={changeStatus}
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+          className="rounded-lg border border-silver-300 bg-white px-3 py-1.5 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
         >
           <option value="">All</option>
           {STATUS_OPTIONS.map((s) => (
@@ -104,7 +95,7 @@ export default function StudentDashboard() {
           }
         >
           {!status && (
-            <Link to="/complaints/new" className="text-sm font-medium text-blue-600 hover:underline">
+            <Link to="/complaints/new" className="text-sm font-semibold text-brand-700 hover:underline">
               Report a problem
             </Link>
           )}

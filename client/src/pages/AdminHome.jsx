@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getStats } from '../services/adminApi';
 import { parseApiError } from '../utils/errors';
 import { useAuth } from '../context/useAuth';
+import PageHeader from '../components/PageHeader';
 import StatCard from '../components/StatCard';
 import { CategoryChart, TrendChart } from '../components/AdminCharts';
 import EmptyState from '../components/EmptyState';
@@ -33,10 +34,7 @@ export default function AdminHome() {
 
   return (
     <div>
-      <div className="mb-5">
-        <h1 className="text-xl font-semibold text-slate-900">Admin dashboard</h1>
-        <p className="text-sm text-slate-500">Welcome, {user.name}. Here is the current picture.</p>
-      </div>
+      <PageHeader title="Admin dashboard" subtitle={`Welcome, ${user.name}. Here is the current picture.`} />
 
       {loading && <Spinner label="Loading statistics..." />}
 
@@ -67,7 +65,7 @@ export default function AdminHome() {
           {s.unassigned > 0 && (
             <Alert type="info">
               {s.unassigned} active complaint{s.unassigned === 1 ? ' has' : 's have'} no assignee yet.{' '}
-              <Link to="/admin/complaints" className="font-medium underline">
+              <Link to="/admin/complaints" className="font-semibold underline">
                 Open the list
               </Link>
             </Alert>

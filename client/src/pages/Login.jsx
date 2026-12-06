@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import { useToast } from '../context/useToast';
 import { parseApiError } from '../utils/errors';
 import AuthCard from '../components/AuthCard';
 import FormField from '../components/FormField';
@@ -9,10 +10,20 @@ import Alert from '../components/Alert';
 
 export default function Login() {
   const { login, sessionExpired } = useAuth();
+  const toast = useToast();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+
+  // Tell the user once if they were sent here because their session ended
+  const notified = useRef(false);
+  useEffect(() => {
+    if (sessionExpired && !notified.current) {
+      notified.current = true;
+      toast.info('Your session ended. Please log in again.');
+    }
+  }, [sessionExpired, toast]);
 
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -34,19 +45,18 @@ export default function Login() {
 
   return (
     <AuthCard
-      title="Log in"
-      subtitle="Use your campus account to report and track problems."
+      title="Welcome back"
+      subtitle="Log in with your campus account to report and track problems."
       footer={
         <>
           New here?{' '}
-          <Link to="/register" className="font-medium text-blue-600 hover:underline">
+          <Link to="/register" className="font-semibold text-brand-700 hover:underline">
             Create an account
           </Link>
         </>
       }
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        {sessionExpired && <Alert type="info">Your session ended. Please log in again.</Alert>}
         {error && <Alert>{error}</Alert>}
 
         <FormField

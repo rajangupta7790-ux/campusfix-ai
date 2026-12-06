@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { createComplaint } from '../services/complaintApi';
 import { parseApiError } from '../utils/errors';
+import PageHeader from '../components/PageHeader';
 import FormField from '../components/FormField';
 import Button from '../components/Button';
 import Alert from '../components/Alert';
@@ -74,12 +75,15 @@ export default function NewComplaint() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-xl font-semibold text-slate-900">Report a problem</h1>
-      <p className="mb-4 text-sm text-slate-500">
-        Describe what is wrong and where. The maintenance team will review it.
-      </p>
+      <PageHeader
+        title="Report a problem"
+        subtitle="Describe what is wrong and where. The maintenance team will review it."
+      />
 
-      <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <form
+        onSubmit={onSubmit}
+        className="space-y-4 rounded-xl border border-silver-200 border-t-4 border-t-gold-400 bg-white p-5 shadow-sm"
+      >
         {error && <Alert>{error}</Alert>}
 
         <FormField
@@ -127,8 +131,8 @@ export default function NewComplaint() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-3">
-          <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:underline">
+        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-silver-100 pt-4">
+          <Link to="/dashboard" className="text-sm font-medium text-silver-600 hover:underline">
             Cancel
           </Link>
           <Button type="submit" loading={submitting}>
