@@ -9,7 +9,7 @@ export const setUnauthorizedHandler = (fn) => {
 const api = axios.create({
   baseURL: '/api', // Vite forwards /api to the backend (see vite.config.js)
   withCredentials: true, // send the login cookie
-  timeout: 15000,
+  timeout: 60000,
   // The backend requires this header on every changing request (CSRF protection)
   headers: { 'X-Requested-With': 'CampusFixAI' },
 });

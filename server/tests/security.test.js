@@ -49,6 +49,12 @@ describe('headers and CORS', () => {
     expect(res.body.data.database).toBe('connected');
     expect(res.headers['x-powered-by']).toBeUndefined();
     expect(res.headers['x-content-type-options']).toBe('nosniff');
+    
+  });
+
+  it('tells browsers and CDNs not to cache API responses', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.headers['cache-control']).toBe('no-store');
   });
 
   it('allows the real frontend origin with credentials', async () => {

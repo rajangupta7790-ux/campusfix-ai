@@ -22,6 +22,11 @@ app.use('/api', generalLimiter);
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
 app.use('/api', csrfGuard);
+// Private data must never be cached by a browser or a CDN
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 app.use('/api/complaints', complaintRoutes);
 
 const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting'];
