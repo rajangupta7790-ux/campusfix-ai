@@ -1,5 +1,8 @@
 # CampusFix AI
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/3c78661f-fa79-4d4d-aa31-885be09b0eb8" />
+
+
 AI-powered campus maintenance complaint platform.
 
 CampusFix AI helps students report campus-related problems and allows administrators to manage submitted complaints through an admin dashboard.
@@ -84,3 +87,5 @@ GitHub: [rajangupta7790-ux](https://github.com/rajangupta7790-ux)
 ---
 
 This project was built as a full-stack application to help manage campus maintenance complaints.
+
+
